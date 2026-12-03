@@ -1,0 +1,68 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: agentops-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  chaos-telemetry-mcp:
+    image: node:22-alpine
+    container_name: agentops-chaos-mcp
+    working_dir: /app
+    command: ["node", "chaos-mcp.mjs"]
+    ports:
+      - "4101:4101"
+    environment:
+      - LOG_FILE=/logs/agentops.jsonl
+      - DASHBOARD_INGEST_URL=http://host.docker.internal:3000/api/live/logs
+    volumes:
+      - ./:/app:ro
+      - ../logs:/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  ai-gateway:
+    image: node:22-alpine
+    container_name: agentops-ai-gateway
+    working_dir: /app
+    command: ["node", "ai-gateway.mjs"]
+    ports:
+      - "4100:4100"
+    environment:
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=llama3.2:3b
+      - LOG_FILE=/logs/agentops.jsonl
+      - DASHBOARD_INGEST_URL=http://host.docker.internal:3000/api/live/logs
+    volumes:
+      - ./:/app:ro
+      - ../logs:/logs
+    depends_on:
+      - ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  incident-agent:
+    image: node:22-alpine
+    container_name: agentops-incident-agent
+    working_dir: /app
+    command: ["node", "incident-agent.mjs"]
+    ports:
+      - "4102:4102"
+    environment:
+      - GATEWAY_URL=http://ai-gateway:4100
+      - MCP_URL=http://chaos-telemetry-mcp:4101
+      - LOG_FILE=/logs/agentops.jsonl
+      - DASHBOARD_INGEST_URL=http://host.docker.internal:3000/api/live/logs
+    volumes:
+      - ./:/app:ro
+      - ../logs:/logs
+    depends_on:
+      - ai-gateway
+      - chaos-telemetry-mcp
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  ollama_data:

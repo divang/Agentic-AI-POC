@@ -1,0 +1,6 @@
+{
+  "name": "AgentOps Control Plane",
+  "description": "Interactive LLMOps & AgentOps live teaching workbench covering AI gateways, chaos fault injection, OpenTelemetry tracing, dual-layer eval gates, capacity math, and canary rollbacks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
