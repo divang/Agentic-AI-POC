@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentOps in Production — 10-Slide 30-Min Concept + Demo Deck</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --subtle: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #7c3aed;
+      --chart-3: #0891b2;
+      --code-bg: #eef2ff;
+      --code-fg: #1e293b;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --subtle: #1e293b;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #a78bfa;
+      --chart-3: #22d3ee;
+      --code-bg: #1e293b;
+      --code-fg: #e2e8f0;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 14px; }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge.demo { border-color: var(--success); color: var(--success); }
+    .deck-title { font-size: 14px; font-weight: 700; }
+    .slide-meta { font-size: 12px; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .timer-box {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg);
+      font-size: 12px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    }
+    button:hover:not(:disabled) { background: var(--subtle); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--primary); }
+    button.xs { padding: 3px 8px; font-size: 11px; }
+
+    .strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .strip button { white-space: nowrap; background: var(--card); color: var(--muted); }
+    .strip button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (max-width: 640px) { .stage { padding: 18px; } }
+
+    .slide-fade { animation: fadeIn 180ms ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); }
+    .eyebrow.demo { color: var(--success); }
+    h1, h2 { margin: 4px 0 6px; line-height: 1.2; letter-spacing: -0.02em; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 24px; }
+    .lead { margin: 0; font-size: 15px; color: var(--muted); }
+
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+    .header-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .tab-pill { padding: 6px 12px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--border); font-size: 12px; font-weight: 700; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .box {
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .box.tint { background: var(--subtle); }
+    .box.err { border-color: color-mix(in srgb, var(--error) 45%, var(--border)); }
+    .box.warn { border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); }
+    .box.prim { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+
+    .stat { font-size: 24px; font-weight: 800; }
+    .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .c-err { color: var(--error); }
+    .c-warn { color: var(--warning); }
+    .c-ok { color: var(--success); }
+    .c-prim { color: var(--primary); }
+    .c-c2 { color: var(--chart-2); }
+    .c-c3 { color: var(--chart-3); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    ul.clean, ol.clean { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    ul.bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+    ul.bullets li { display: flex; gap: 8px; align-items: flex-start; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+    .bar-track { flex: 1; height: 10px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .stage-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 180px; }
+    .progress-bar { flex: 1; max-width: 280px; height: 8px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 200ms ease; }
+
+    .notes {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .notes-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .notes p { margin: 0; font-size: 13.5px; line-height: 1.55; }
+
+    .overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .overview { grid-template-columns: 1fr; } }
+    .overview-card {
+      text-align: left;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .overview-card.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+
+    .hidden { display: none !important; }
+    .row-kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); }
+
+    @media print {
+      .no-print { display: none !important; }
+      .print-all { display: block !important; }
+      body { background: #fff; color: #0f172a; }
+      .print-slide {
+        page-break-after: always;
+        break-after: page;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 16px;
+      }
+      .print-slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Presenter Bar -->
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <span id="phaseBadge" class="badge">CONCEPT · 0–15m</span>
+        <div>
+          <div class="deck-title">AgentOps in Production: 30-Min Concept + Demo</div>
+          <div id="slideMeta" class="slide-meta">Slide 1 of 10 · 00:00 – 02:00 (2 min)</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="timer-box">
+          <span class="muted" style="font-size:12px;">Timer</span>
+          <span id="timerDisplay" class="mono" style="font-weight:700;">30:00</span>
+          <button id="timerToggle" type="button" class="primary xs">Start</button>
+          <button id="timerReset" type="button" class="xs">Reset</button>
+        </div>
+        <button id="themeToggle" type="button">Dark Mode</button>
+        <button id="notesToggle" type="button">Hide Notes (N)</button>
+        <button id="gridToggle" type="button">All Slides (G)</button>
+        <button id="printBtn" type="button">Print / PDF</button>
+        <a href="/" style="text-decoration:none;"><button type="button" class="primary">Open Live App ↗</button></a>
+      </div>
+    </header>
+
+    <!-- Slide Strip -->
+    <nav id="slideStrip" class="strip no-print" aria-label="Slide selector"></nav>
+
+    <!-- Overview Grid -->
+    <section id="overviewGrid" class="overview no-print hidden"></section>
+
+    <!-- Active Slide Canvas -->
+    <main id="slideStage" class="stage no-print">
+      <div id="slideBody" class="slide-fade"></div>
+
+      <div class="stage-footer">
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:10%"></div></div>
+          <span id="footerCounter" class="mono" style="font-size:12px; color:var(--muted);">01 / 10</span>
+        </div>
+        <div class="controls">
+          <button id="prevBtn" type="button">← Prev</button>
+          <button id="nextBtn" type="button" class="primary">Next →</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Speaker Notes -->
+    <aside id="notesPanel" class="notes no-print">
+      <div class="notes-head">
+        <strong style="text-transform:uppercase; letter-spacing:0.05em;">Presenter Notes &amp; Live Talk Track</strong>
+        <span class="mono">Keys: ← / → navigate · N notes · G grid · 1–9/0 jump</span>
+      </div>
+      <div id="notesContent" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </aside>
+
+    <!-- Print Container -->
+    <div id="printContainer" class="hidden print-all"></div>
+  </div>
+
+  <script>
+    const SLIDES = [
+      {
+        num: 1,
+        phase: 'CONCEPT',
+        time: '00:00 – 02:00 (2m)',
+        shortTitle: 'Why Agents Break',
+        title: 'AgentOps in Production: From Fragile Demos to Resilient AI Agents',
+        subtitle: 'Why naive LLM prototypes fail silently at scale — and the control plane required to ship safely.',
+        notes: [
+          '<strong>Opening Hook:</strong> Ask the room: "How many of you have built an AI agent that worked 9/10 times on your laptop—and broke on day one in production?"',
+          '<strong>Anchor the distinction:</strong> Traditional LLMOps grades single-turn prompt outputs. <strong>AgentOps</strong> governs multi-step execution: tool contracts, retries, rate-limit budgets, state, observability, and sub-second rollback.',
+          '<strong>Agenda preview:</strong> First 15 minutes = production failure modes &amp; math. Next 15 minutes = live chaos engineering, CI eval gating, canary rollback, and real local Ollama execution.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 01 · Concept (00:00 – 02:00)</div>
+              <h1>AgentOps in Production: From Fragile Demos to Resilient AI Agents</h1>
+              <p class="lead">LLMOps scores output quality. <strong>AgentOps</strong> governs multi-step execution, tools, retries, state, cost, and recovery.</p>
+            </div>
+
+            <div class="grid-4">
+              <div class="box err">
+                <div class="kicker c-err">Compounding Failure</div>
+                <div class="stat mono">70% → 2.8%</div>
+                <p class="muted">A 70%-accurate step succeeds 99.9% with retries (<code>pass@10</code>), but only <strong>2.8%</strong> across 10 consecutive steps (<code>pass^10</code>).</p>
+              </div>
+              <div class="box err">
+                <div class="kicker c-err">Runaway Loops</div>
+                <div class="stat mono">$47,000</div>
+                <p class="muted">Real-world overnight billing incidents happen when agents repeat failing tool calls with quadratic context growth.</p>
+              </div>
+              <div class="box warn">
+                <div class="kicker c-warn">Silent Fabrication</div>
+                <div class="stat mono">HTTP 200 OK</div>
+                <p class="muted">Every span is green when an upstream JSON key drifts—yet the agent confidently hallucinates a root cause.</p>
+              </div>
+              <div class="box prim">
+                <div class="kicker c-prim">Hidden Throttling</div>
+                <div class="stat mono">15% TPM → 429</div>
+                <p class="muted">Upfront <code>max_tokens</code> reservation + nested SDK retry storms starve throughput long before dashboards look full.</p>
+              </div>
+            </div>
+
+            <div class="box tint" style="flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+              <strong>30-Minute Session Split</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;" class="mono">
+                <span class="tab-pill">00–15m: Architecture, Reliability &amp; Cost Math</span>
+                <span class="tab-pill">15–30m: Live Chaos, Canary &amp; Local Ollama Demo</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 2,
+        phase: 'CONCEPT',
+        time: '02:00 – 05:00 (3m)',
+        shortTitle: 'Anchor Use Case',
+        title: 'The Anchor Use Case: Autonomous Incident Triage Agent',
+        subtitle: 'A high-impact enterprise workflow investigating SEV-1 database failovers on prod-orders-db-01.',
+        notes: [
+          '<strong>Ground in a real workflow:</strong> Every concept and live demo today uses one realistic SRE agent: <code>incident_triage_agent</code> investigating <code>prod-orders-db-01</code>.',
+          '<strong>Walk left-to-right:</strong> Step 1 routes to a cheap fast model to classify severity. Step 2 calls an MCP telemetry tool. Step 3 synthesizes a grounded Root Cause Analysis (RCA) with query citations.',
+          '<strong>Business Impact:</strong> Cuts Mean Time to Triage (MTTT) from 20+ minutes to ~1.2s—<em>if and only if</em> you guard against silent hallucinations, retry storms, and runaway loops.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 02 · Concept (02:00 – 05:00)</div>
+              <h2>The Anchor Use Case: Autonomous Incident Triage Agent</h2>
+              <p class="lead">Investigating a live SEV-1 database failover (<code>prod-orders-db-01</code>) across tiered models and MCP tools.</p>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <svg viewBox="0 0 880 165" style="width:100%; min-width:640px; height:auto;" role="img" aria-label="Incident Triage Agent 4-step pipeline">
+                <defs>
+                  <marker id="arrow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+                  </marker>
+                </defs>
+                <rect x="8" y="20" width="185" height="122" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
+                <text x="22" y="44" fill="var(--primary)" font-size="12" font-weight="700">1. ALERT TRIGGER</text>
+                <text x="22" y="68" fill="var(--fg)" font-size="13" font-weight="700">SEV-1 DB Failover</text>
+                <text x="22" y="90" fill="var(--muted)" font-size="12">prod-orders-db-01</text>
+                <text x="22" y="110" fill="var(--muted)" font-size="12">Region: us-east</text>
+                <text x="22" y="130" fill="var(--muted)" font-size="12">10:01 UTC</text>
+
+                <line x1="195" y1="81" x2="225" y2="81" stroke="var(--muted)" stroke-width="2" marker-end="url(#arrow1)" />
+
+                <rect x="232" y="20" width="190" height="122" rx="12" fill="var(--bg)" stroke="var(--chart-1)" stroke-width="1.5" />
+                <text x="246" y="44" fill="var(--chart-1)" font-size="12" font-weight="700">2. FAST CLASSIFIER</text>
+                <text x="246" y="68" fill="var(--fg)" font-size="13" font-weight="700">Tier-1 Routing</text>
+                <text x="246" y="90" fill="var(--muted)" font-size="12">gpt-5-mini / llama3.2</text>
+                <text x="246" y="110" fill="var(--success)" font-size="12">~185ms · $0.0004</text>
+                <text x="246" y="130" fill="var(--muted)" font-size="12">95% cheaper than frontier</text>
+
+                <line x1="424" y1="81" x2="454" y2="81" stroke="var(--muted)" stroke-width="2" marker-end="url(#arrow1)" />
+
+                <rect x="461" y="20" width="190" height="122" rx="12" fill="var(--bg)" stroke="var(--warning)" stroke-width="1.5" />
+                <text x="475" y="44" fill="var(--warning)" font-size="12" font-weight="700">3. MCP TELEMETRY</text>
+                <text x="475" y="68" fill="var(--fg)" font-size="13" font-weight="700">query_telemetry_store</text>
+                <text x="475" y="90" fill="var(--muted)" font-size="12">Strict JSON Schema</text>
+                <text x="475" y="110" fill="var(--muted)" font-size="12">Expects: node_status</text>
+                <text x="475" y="130" fill="var(--warning)" font-size="12">Risk: Drift / 504 loops</text>
+
+                <line x1="653" y1="81" x2="683" y2="81" stroke="var(--muted)" stroke-width="2" marker-end="url(#arrow1)" />
+
+                <rect x="690" y="20" width="182" height="122" rx="12" fill="var(--bg)" stroke="var(--success)" stroke-width="1.5" />
+                <text x="704" y="44" fill="var(--success)" font-size="12" font-weight="700">4. RCA SYNTHESIS</text>
+                <text x="704" y="68" fill="var(--fg)" font-size="13" font-weight="700">Tier-2 Frontier LLM</text>
+                <text x="704" y="90" fill="var(--muted)" font-size="12">Claude / Gemini / GPT</text>
+                <text x="704" y="110" fill="var(--muted)" font-size="12">Prefix Cache + Citations</text>
+                <text x="704" y="130" fill="var(--success)" font-size="12">Grounded RCA Report</text>
+              </svg>
+            </div>
+
+            <div class="grid-3">
+              <div class="box">
+                <div class="kicker c-prim">Business Value</div>
+                <p class="muted">Compresses SEV-1 initial triage from 20+ min manual log digging to ~1.2s grounded root-cause drafts with query citations.</p>
+              </div>
+              <div class="box">
+                <div class="kicker c-warn">Why It’s Hard</div>
+                <p class="muted">Combines non-deterministic LLMs with live external APIs—any schema change, 429 throttle, or timeout ripples across every turn.</p>
+              </div>
+              <div class="box">
+                <div class="kicker c-ok">Zero-Cost Local POC</div>
+                <p class="muted">Runs end-to-end on Docker + Ollama (<code>llama3.2:3b</code>) while projecting exact cloud spend across Fast, Frontier, and Reasoning tiers.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 3,
+        phase: 'CONCEPT',
+        time: '05:00 – 08:30 (3.5m)',
+        shortTitle: 'Gateway & OTel',
+        title: 'Control Plane Architecture: AI Gateway + OpenTelemetry gen_ai.*',
+        subtitle: 'Decouple agent logic from model vendors with 5 non-negotiable gateway hardening rules.',
+        notes: [
+          '<strong>Key Architectural Rule:</strong> Never call LLM provider SDKs directly from agent app code. Route every model and tool call through a decoupled <strong>AI Gateway</strong>.',
+          '<strong>Walk through the 5 switches</strong> (toggled live on Slide 6): (1) <code>max_retries=0</code> on SDKs; (2) Cross-provider failover on <code>429/5xx</code>; (3) Fail fast on <code>400</code>; (4) Strict schema guard before synthesis; (5) External pre-call budget &amp; stuck-loop breaker.',
+          '<strong>Vendor Portability:</strong> Standard OpenTelemetry <code>gen_ai.*</code> spans let you swap observability backends with zero code changes.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 03 · Concept (05:00 – 08:30)</div>
+              <h2>Control Plane Architecture: AI Gateway + OpenTelemetry <code>gen_ai.*</code></h2>
+              <p class="lead">Enforce resilience, schema contracts, and spend limits <em>outside</em> the prompt loop.</p>
+            </div>
+
+            <div class="grid-2">
+              <div class="box">
+                <div class="kicker">5 Gateway Hardening Controls</div>
+                <ul class="bullets">
+                  <li><strong class="mono c-prim">01</strong><span><strong>Disable SDK Retries (<code>max_retries=0</code>):</strong> Stop hidden SDK retries multiplying inside app retry loops during 429 storms.</span></li>
+                  <li><strong class="mono c-prim">02</strong><span><strong>Cross-Provider Failover (429/503 only):</strong> Trip circuit breaker in &lt;300ms to backup region/provider. <em>Never</em> fail over HTTP 400.</span></li>
+                  <li><strong class="mono c-prim">03</strong><span><strong>Strict Schema Guard:</strong> Validate MCP tool outputs against Pydantic/JSON Schema before LLM synthesis to block silent fabrications.</span></li>
+                  <li><strong class="mono c-prim">04</strong><span><strong>External Pre-Call Budget Breaker:</strong> Halt after 3 identical failing tool observations—outside the prompt so models can’t override it.</span></li>
+                  <li><strong class="mono c-prim">05</strong><span><strong>Tiered Model Routing:</strong> Send simple triage to fast models ($0.25/1M) and reserve frontier models ($3–$15/1M) for synthesis.</span></li>
+                </ul>
+              </div>
+
+              <div class="stack" style="gap:12px;">
+                <div class="box">
+                  <div class="kicker">Gateway Fault Decision Matrix</div>
+                  <table>
+                    <thead><tr><th>Signal</th><th>Action</th><th>Why</th></tr></thead>
+                    <tbody>
+                      <tr><td class="mono c-warn"><strong>429 / 503</strong></td><td><strong>Failover / Backoff</strong></td><td class="muted">Transient upstream fault</td></tr>
+                      <tr><td class="mono c-err"><strong>400</strong></td><td><strong>Fail Fast</strong></td><td class="muted">Client contract bug; don’t burn backup TPM</td></tr>
+                      <tr><td class="mono c-err"><strong>200 + Drift</strong></td><td><strong>Abstain &amp; Alert</strong></td><td class="muted">Prevent hallucinated RCA</td></tr>
+                      <tr><td class="mono c-err"><strong>3× Same 504</strong></td><td><strong>Kill Loop</strong></td><td class="muted">Save ~93% runaway spend</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="box tint">
+                  <strong style="font-size:13px;">Vendor-Neutral Observability: OTel <code>gen_ai.*</code></strong>
+                  <p class="muted">Instrument <code>invoke_agent</code> → <code>chat</code> → <code>execute_tool</code> → <code>gateway.guard</code> spans with tokens, cost, and schema attributes for zero lock-in.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 4,
+        phase: 'CONCEPT',
+        time: '08:30 – 11:30 (3m)',
+        shortTitle: 'Evals & pass^k',
+        title: 'Evaluation Science: pass@k vs pass^k & Dual-Layer CI Gates',
+        subtitle: 'Why "it passed once in my notebook" fails in production—and how to catch agents reading the answer sheet.',
+        notes: [
+          '<strong>Explain the chart:</strong> At 70% single-step accuracy, <code>pass@10 = 99.9%</code> (great for demos), while <code>pass^10 = 2.8%</code> (what customers actually experience). To hold 80% on <code>pass^5</code>, you need <strong>&gt;95.6%</strong> single-trial accuracy.',
+          '<strong>Dual-Layer CI Gate:</strong> Split into <strong>Required blockers</strong> (fast deterministic <code>&gt;&gt;&gt;</code> ordered sequence assertions + citations) and <strong>Optional monitors</strong> (LLM-as-a-judge semantic scoring tracked for drift).',
+          '<strong>Diagnostic Gap:</strong> Test with <em>telemetry-only parameters</em>, not just resolved ticket IDs. A 95% vs 58% gap proves the agent is copying human ticket hints.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 04 · Concept (08:30 – 11:30)</div>
+              <h2>Evaluation Science: <code>pass@k</code> vs <code>pass^k</code> &amp; CI Quality Gates</h2>
+              <p class="lead">Measure customer consistency, combine deterministic + semantic checks, and detect shortcut cheating.</p>
+            </div>
+
+            <div class="grid-2">
+              <div class="box">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                  <strong>Reliability Collapse at p = 70% (k = 1..10)</strong>
+                  <span><span class="c-prim">● pass@k</span> &nbsp; <span class="c-err">● pass^k</span></span>
+                </div>
+                <svg viewBox="0 0 460 205" style="width:100%; height:auto;" role="img" aria-label="pass@k versus pass^k reliability curve">
+                  <line x1="48" y1="20" x2="436" y2="20" stroke="var(--border)" stroke-dasharray="3,3" />
+                  <line x1="48" y1="60" x2="436" y2="60" stroke="var(--border)" stroke-dasharray="3,3" />
+                  <line x1="48" y1="100" x2="436" y2="100" stroke="var(--border)" stroke-dasharray="3,3" />
+                  <line x1="48" y1="140" x2="436" y2="140" stroke="var(--border)" stroke-dasharray="3,3" />
+                  <line x1="48" y1="175" x2="436" y2="175" stroke="var(--muted)" stroke-width="1.5" />
+                  <line x1="48" y1="20" x2="48" y2="175" stroke="var(--muted)" stroke-width="1.5" />
+                  <text x="8" y="24" fill="var(--muted)" font-size="12">100%</text>
+                  <text x="15" y="104" fill="var(--muted)" font-size="12">50%</text>
+                  <text x="22" y="179" fill="var(--muted)" font-size="12">0%</text>
+                  <text x="44" y="196" fill="var(--muted)" font-size="12">k=1</text>
+                  <text x="216" y="196" fill="var(--muted)" font-size="12">k=5</text>
+                  <text x="412" y="196" fill="var(--muted)" font-size="12">k=10</text>
+                  <polyline fill="none" stroke="var(--chart-1)" stroke-width="3"
+                    points="48,66.5 91.1,33.9 134.2,24.2 177.3,21.2 220.4,20.4 263.6,20.1 306.7,20.0 349.8,20.0 392.9,20.0 436,20.0" />
+                  <circle cx="436" cy="20" r="4.5" fill="var(--chart-1)" />
+                  <text x="336" y="38" fill="var(--chart-1)" font-size="12" font-weight="700">99.9% (Demo)</text>
+                  <polyline fill="none" stroke="var(--error)" stroke-width="3"
+                    points="48,66.5 91.1,99.1 134.2,121.8 177.3,137.8 220.4,149.0 263.6,156.7 306.7,162.3 349.8,166.0 392.9,168.8 436,170.7" />
+                  <circle cx="436" cy="170.7" r="4.5" fill="var(--error)" />
+                  <text x="330" y="158" fill="var(--error)" font-size="12" font-weight="700">2.8% (Prod)</text>
+                </svg>
+              </div>
+
+              <div class="stack" style="gap:12px;">
+                <div class="box">
+                  <div class="kicker c-prim">Dual-Layer CI Quality Gate</div>
+                  <div class="grid-2" style="gap:10px;">
+                    <div class="box tint" style="padding:10px;">
+                      <strong class="c-ok" style="font-size:12px;">Required (Merge Blockers)</strong>
+                      <p class="muted" style="font-size:12px;">Deterministic <code>&gt;&gt;&gt;</code> sequence anchors, query citation, and <code>pass^5 ≥ 80%</code>.</p>
+                    </div>
+                    <div class="box tint" style="padding:10px;">
+                      <strong class="c-warn" style="font-size:12px;">Optional (Drift Trackers)</strong>
+                      <p class="muted" style="font-size:12px;">LLM-as-a-judge rubric (≥4/5) for historical refs &amp; remediation quality.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="box err">
+                  <div style="display:flex; justify-content:space-between; font-size:12px;">
+                    <strong class="c-err">Dual-Mode Alert: Diagnostic Gap (&gt;15pt)</strong>
+                    <strong class="mono c-err">37pt Delta → BLOCKED</strong>
+                  </div>
+                  <div class="bar-row">
+                    <span style="width:105px;" class="muted">Ticket Context</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:95%; background:var(--chart-1);"></div></div>
+                    <span class="mono" style="width:36px; text-align:right;">95%</span>
+                  </div>
+                  <div class="bar-row">
+                    <span style="width:105px;" class="muted">Telemetry Only</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:58%; background:var(--error);"></div></div>
+                    <span class="mono" style="width:36px; text-align:right;">58%</span>
+                  </div>
+                  <p class="muted" style="font-size:12px;">Catches agents "reading the answer sheet" from resolved ticket text instead of diagnosing live telemetry.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 5,
+        phase: 'CONCEPT',
+        time: '11:30 – 15:00 (3.5m)',
+        shortTitle: 'Capacity & Cost',
+        title: 'Capacity Math, Prefix Caching & Inference Unit Economics',
+        subtitle: 'Two diagnostic questions that separate toy prototypes from high-throughput production fleets.',
+        notes: [
+          '<strong>Ask the room Q1:</strong> "Why do you get HTTP 429s when your dashboard only shows 15% TPM?" Answer: Providers reserve <code>input_tokens + max_tokens</code> upfront. Trimming <code>max_tokens</code> from 4096 to 800 unlocks <strong>+78.8% RPM</strong> for $0.',
+          '<strong>Ask the room Q2:</strong> "Why does a 20-step agent loop grow quadratically—and how do you cut input cost by 74.5%?" Answer: Keep system prompt &amp; tool order immutable across turns for KV Prefix Caching.',
+          '<strong>Transition to Live Demo:</strong> "Now let’s switch to the live AgentOps Control Plane (click <strong>Open Live App ↗</strong>) and break things in real time!"'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 05 · Concept (11:30 – 15:00)</div>
+              <h2>Capacity Math, Prefix Caching &amp; Unit Economics</h2>
+              <p class="lead">How upfront TPM reservation, KV prefix caching, and hardware selection govern scale.</p>
+            </div>
+
+            <div class="grid-3">
+              <div class="box prim">
+                <div class="kicker c-prim">1. Upfront TPM Reservation</div>
+                <pre>TPM_reserved = input + max_tokens</pre>
+                <p class="muted">At <code>400k TPM</code> &amp; <code>3,500</code> input (380 actual output):</p>
+                <div class="row-kv mono"><span>max_tokens = 4096</span><strong class="c-err">52 req/min</strong></div>
+                <div class="row-kv mono"><span>max_tokens = 800</span><strong class="c-ok">93 req/min</strong></div>
+                <strong class="c-ok" style="font-size:12.5px;">+78.8% free throughput · $0 extra spend</strong>
+              </div>
+
+              <div class="box">
+                <div class="kicker c-c2">2. Quadratic Loop + Prefix Cache</div>
+                <p class="muted">A 20-step loop re-sends growing history every turn (4k base + 800/step).</p>
+                <div class="row-kv mono"><span>Prefix Cache ON</span><strong class="c-ok">-74.5% input cost</strong></div>
+                <div class="row-kv mono"><span>Mutate tool order</span><strong class="c-err">Cache busted!</strong></div>
+                <p class="muted" style="font-size:12px;"><strong>Rule:</strong> Freeze system prompt, timestamps, and tool order across turns.</p>
+              </div>
+
+              <div class="box">
+                <div class="kicker c-c3">3. API vs Self-Hosted TCO</div>
+                <p class="muted">Compare strictly by <strong>$ / 1M output tokens</strong> at target interactivity:</p>
+                <div class="row-kv mono"><span>DeepSeek R1 671B</span><span>$0.81 → <strong>$0.18</strong></span></div>
+                <div class="row-kv mono"><span>Llama 3.3 70B</span><span>$0.50 → <strong>$0.17</strong></span></div>
+                <div class="row-kv mono"><span>Engines</span><span>vLLM · SGLang · TRT</span></div>
+                <p class="muted" style="font-size:12px;">Self-host only above ~20–30% sustained GPU utilization.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 6,
+        phase: 'LIVE DEMO',
+        time: '15:00 – 18:30 (3.5m)',
+        shortTitle: 'Demo 1: Chaos',
+        title: 'LIVE DEMO 1: Chaos Failure Replay & "HTTP 200 OK Lies"',
+        subtitle: 'Open Module 01 (Gateway & Chaos) at http://localhost:3000 and run 3 live hardening drills.',
+        notes: [
+          '<strong>Switch to <code>01. Gateway &amp; Chaos</code>:</strong> Always run the <em>unhardened</em> state first so the audience sees the failure before flipping the guardrails ON.',
+          '<strong>Drill A (Schema Drift):</strong> Click the red span in the OTel waterfall and point to <code>http.status_code: 200</code> next to <code>eval.silent_fabrication: true</code>. Pause: "Your APM is 100% green while your SRE gets paged with a fabricated diagnosis."',
+          '<strong>Drill B (Infinite Loop):</strong> Show 209k+ tokens burned unhardened, then flip <code>Pre-Call Budget Breaker</code> ON to abort at Step 3 (~93% spend saved).'
+        ],
+        render: () => `
+          <div class="stack">
+            <div class="header-row">
+              <div>
+                <div class="eyebrow demo">Slide 06 · Live Demo 1 (15:00 – 18:30)</div>
+                <h2>Chaos Replay: Silent Fabrications, Loops &amp; 429 Storms</h2>
+              </div>
+              <span class="tab-pill mono">Tab: 01. Gateway &amp; Chaos</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="box err">
+                <div class="kicker c-err">Drill A · Schema Drift</div>
+                <ol class="clean muted">
+                  <li>Select <strong>Schema Drift</strong> + <strong>Unhardened</strong>.</li>
+                  <li>Show every OTel span is <code>200 OK</code> while agent fabricates RCA.</li>
+                  <li>Flip <strong>Strict Schema Guard ON</strong>.</li>
+                </ol>
+                <div class="box tint" style="padding:8px 10px;"><strong class="c-ok" style="font-size:12px;">Result: Guarded Abstention (0% fabrications)</strong></div>
+              </div>
+
+              <div class="box warn">
+                <div class="kicker c-warn">Drill B · Infinite Loop</div>
+                <ol class="clean muted">
+                  <li>Select <strong>Infinite Loop</strong> + <strong>Unhardened</strong>.</li>
+                  <li>Show 18 retries burning <strong>209k+ tokens</strong> quadratically.</li>
+                  <li>Flip <strong>Pre-Call Budget Breaker ON</strong>.</li>
+                </ol>
+                <div class="box tint" style="padding:8px 10px;"><strong class="c-ok" style="font-size:12px;">Result: Aborted at Step 3 (~93% spend saved)</strong></div>
+              </div>
+
+              <div class="box prim">
+                <div class="kicker c-prim">Drill C · 429 / 503 vs 400</div>
+                <ol class="clean muted">
+                  <li>Run <strong>429 Rate Limit</strong> unhardened (6.4s retry storm).</li>
+                  <li>Enable <strong>Failover + Disable SDK Retries</strong> → rescued.</li>
+                  <li>Click <strong>400 Client Error</strong> → show fail-fast (no failover).</li>
+                </ol>
+                <div class="box tint" style="padding:8px 10px;"><strong class="c-ok" style="font-size:12px;">Result: Zero downtime on 429/503, fail-fast on 400</strong></div>
+              </div>
+            </div>
+
+            <div class="box tint">
+              <span style="font-size:13px;"><strong>Key Takeaway:</strong> An <code>HTTP 200 OK</code> tool span proves <em>structural execution</em>, NOT <em>semantic correctness</em>.</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 7,
+        phase: 'LIVE DEMO',
+        time: '18:30 – 21:30 (3m)',
+        shortTitle: 'Demo 2: Evals & Math',
+        title: 'LIVE DEMO 2: Catching Shortcuts & Unlocking Free Throughput',
+        subtitle: 'Walk through Module 02 (Evals & Quality Gates) and Module 03 (Capacity & Cost Math).',
+        notes: [
+          '<strong>In Module 02 (Evals):</strong> Show 70% accuracy at k=10 (99.9% vs 2.8%). Then click <strong>Cheating / Diagnostic Gap</strong>—highlight the red <code>BLOCKED</code> CI badge even though text assertions pass 5/5!',
+          '<strong>In Module 03 (Capacity):</strong> Slide <code>max_tokens</code> from <code>4096 → 800</code> and watch Effective RPM jump <code>52 → 93 req/min</code> (+78.8%).',
+          '<strong>Prefix Cache Demo:</strong> Toggle <code>Mutate Tool Order</code> at step 10 of 20 and point to the red cache-invalidation bar spiking per-10k-run spend.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div class="header-row">
+              <div>
+                <div class="eyebrow demo">Slide 07 · Live Demo 2 (18:30 – 21:30)</div>
+                <h2>CI Quality Gates &amp; Live Capacity Tuning</h2>
+              </div>
+              <span class="tab-pill mono">Tabs: 02. Evals + 03. Capacity</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="box">
+                <div class="kicker c-prim">Part A · Module 02 (Evals &amp; Quality Gates)</div>
+                <ol class="clean muted">
+                  <li><strong>Interactive Curve:</strong> Compare <code>p = 70%</code> vs <code>p = 96%</code> on <code>pass^5</code> (16.8% vs 81.5%).</li>
+                  <li><strong>Click "Regression" Preset:</strong> Watch deterministic <code>&gt;&gt;&gt;</code> sequence checks fail immediately in CI.</li>
+                  <li><strong>Click "Cheating / Diagnostic Gap" Preset:</strong> Text checks pass, yet the <strong>37pt telemetry-only gap</strong> blocks release.</li>
+                </ol>
+              </div>
+
+              <div class="box">
+                <div class="kicker c-c2">Part B · Module 03 (Capacity &amp; Cost Math)</div>
+                <ol class="clean muted">
+                  <li><strong>Fix TPM Starvation:</strong> Drop <code>max_tokens</code> from <code>4096 → 800</code>; effective RPM jumps <strong>+78.8%</strong>.</li>
+                  <li><strong>Toggle Prefix Cache ON/OFF:</strong> Compare 10,000-run spend across a 20-step loop (~74.5% input savings).</li>
+                  <li><strong>Toggle "Mutate Tool Order":</strong> See one dynamic reorder bust the KV cache mid-loop.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="box tint">
+              <span style="font-size:13px;"><strong>Audience Soundbite:</strong> "Before asking leadership for a higher API rate-limit tier or GPU budget, trim <code>max_tokens</code> and freeze your prompt prefix."</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 8,
+        phase: 'LIVE DEMO',
+        time: '21:30 – 24:30 (3m)',
+        shortTitle: 'Demo 3: Canary',
+        title: 'LIVE DEMO 3: Immutable Bundles, Canary & <100ms Rollback',
+        subtitle: 'Open Module 04 (Canary & Rollback) to prove safe progressive delivery and day-one cache busting.',
+        notes: [
+          '<strong>Immutable Bundles:</strong> Package prompt + model version + tool schemas together into one immutable artifact (<code>bundle-v2.5.0-rc1</code>).',
+          '<strong>Live Action:</strong> At <code>Canary 25%</code>, click <strong>Inject Prompt Regression</strong> → silent fabrications hit <code>11.5%</code> and promotion locks.',
+          '<strong>Cache-Busting Twist:</strong> Show why reverting an alias without incrementing <code>cacheEpoch</code> leaves users hitting stale broken responses—then click <strong>Instant Alias Rollback</strong> (&lt;100ms).'
+        ],
+        render: () => `
+          <div class="stack">
+            <div class="header-row">
+              <div>
+                <div class="eyebrow demo">Slide 08 · Live Demo 3 (21:30 – 24:30)</div>
+                <h2>Progressive Canary Rollout &amp; &lt;100ms Alias Rollback</h2>
+              </div>
+              <span class="tab-pill mono">Tab: 04. Canary &amp; Rollback</span>
+            </div>
+
+            <div class="grid-5" style="text-align:center;">
+              <div class="box" style="padding:12px;"><strong>Shadow</strong><span class="mono muted">0% traffic</span></div>
+              <div class="box" style="padding:12px;"><strong>Canary 5%</strong><span class="mono muted">Drift alarms</span></div>
+              <div class="box warn" style="padding:12px; border-width:2px;"><strong class="c-warn">Canary 25%</strong><span class="mono c-err">Inject Fault</span></div>
+              <div class="box" style="padding:12px; opacity:0.6;"><strong>Canary 50%</strong><span class="mono muted">Auto-Locked</span></div>
+              <div class="box" style="padding:12px; opacity:0.6;"><strong>Prod 100%</strong><span class="mono muted">Promoted</span></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="box">
+                <div class="kicker c-prim">Live Demo Click Path</div>
+                <ol class="clean muted">
+                  <li>Start at <strong>Canary 25%</strong> (<code>bundle-v2.5.0-rc1</code>).</li>
+                  <li>Click <strong>Inject Prompt Regression</strong> → fabrications spike to <code>11.5%</code>, pass rate drops to <code>68.4%</code>, promotion locks.</li>
+                  <li>Click <strong>Instant Alias Rollback</strong> with <strong>Cache Busting ON</strong> → <code>bundle-v2.4.1</code> restored + <code>cacheEpoch</code> bumps (14 → 15).</li>
+                </ol>
+              </div>
+              <div class="box err">
+                <div class="kicker c-err">Why Naive Rollbacks Still Break Prod</div>
+                <p class="muted">Reverting an alias without version-keyed cache invalidation lets semantic &amp; prompt caches keep serving broken responses for hours.</p>
+                <pre>Bundle = hash(prompt + model + tools) + cacheEpoch</pre>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 9,
+        phase: 'LIVE DEMO',
+        time: '24:30 – 27:30 (3m)',
+        shortTitle: 'Demo 4: Local POC',
+        title: 'LIVE DEMO 4: Real Local LLM (Ollama) & Shadow Cloud Spend',
+        subtitle: 'Open Module 06 (Live Local POC) to stream real multi-container JSONL traces at $0 API cost.',
+        notes: [
+          '<strong>Two Ways to Run:</strong> Trigger the real <code>curl</code> commands against Docker + Ollama so the audience watches real <code>llama3.2:3b</code> tokens stream into Module 06—or click <strong>Run Live E2E Incident</strong> directly in the UI.',
+          '<strong>Executive Aha Moment:</strong> Set <strong>Shadow Cloud Pricing</strong> to <strong>Reasoning Tier ($15 / $75 per 1M)</strong> so the audience sees live projected spend per 10,000 enterprise runs while spending $0 locally.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div class="header-row">
+              <div>
+                <div class="eyebrow demo">Slide 09 · Live Demo 4 (24:30 – 27:30)</div>
+                <h2>End-to-End Local Docker + Ollama POC ($0 API Spend)</h2>
+              </div>
+              <span class="tab-pill mono">Tab: 06. Live Local POC</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="box">
+                <div class="kicker c-prim">4-Container Live Stack (<code>local-poc/</code>)</div>
+                <div class="row-kv"><strong class="mono">incident-agent :4102</strong><span class="muted">Orchestrator + Schema Guard</span></div>
+                <div class="row-kv"><strong class="mono">ai-gateway :4100</strong><span class="muted">429/503 Chaos + Failover Proxy</span></div>
+                <div class="row-kv"><strong class="mono">chaos-mcp :4101</strong><span class="muted">Telemetry Drift / 504 Injector</span></div>
+                <div class="row-kv"><strong class="mono">ollama :11434</strong><strong class="c-ok">llama3.2:3b ($0 local tokens)</strong></div>
+                <p class="muted" style="font-size:12px;">All services write JSONL to <code>logs/agentops.jsonl</code> and POST live to <code>/api/live/logs</code>.</p>
+              </div>
+
+              <div class="box">
+                <div class="kicker c-c2">Live Stage Commands (Terminal or UI Button)</div>
+                <pre># 1. Silent Fabrication (HTTP 200 OK!)
+curl -X POST "http://localhost:4102/run?fault=schema_drift&amp;hardened=false"
+
+# 2. Hardened Safe Abstention
+curl -X POST "http://localhost:4102/run?fault=schema_drift&amp;hardened=true"
+
+# 3. 429 Failover Rescue
+curl -X POST "http://localhost:4102/run?fault=rate_limit_429&amp;hardened=true"</pre>
+                <div class="box tint" style="padding:10px; font-size:12.5px;">
+                  <strong>Shadow Cloud Pricing:</strong> Switch to <strong>Reasoning Tier ($15 / $75 per 1M)</strong> in Module 06 to project 10k-run enterprise cost live while paying $0 locally.
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 10,
+        phase: 'CONCEPT',
+        time: '27:30 – 30:00 (2.5m)',
+        shortTitle: 'Tradeoffs & Close',
+        title: 'Engineering Judgment: When NOT to Use Agentic AI & Takeaways',
+        subtitle: 'Knowing when to skip autonomous loops is the strongest signal of production maturity.',
+        notes: [
+          '<strong>Show Restraint:</strong> Emphasize the ~3.87× token overhead of autonomous loops for simple 1–2 call deterministic tasks.',
+          '<strong>Close by Role:</strong> Highlight one immediate takeaway for SWEs, PMs/TPMs, and EMs.',
+          '<strong>Open Q&amp;A:</strong> Keep <code>05. Demo Playbook</code> open for deep-dive diagnostic questions.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 10 · Wrap-Up (27:30 – 30:00)</div>
+              <h2>When NOT to Use This — &amp; Key Takeaways by Role</h2>
+              <p class="lead">Production engineering is knowing which guardrails to enforce—and when simpler architectures win.</p>
+            </div>
+
+            <div class="grid-3">
+              <div class="box err">
+                <div class="kicker c-err">Skip Autonomous Loops</div>
+                <p class="muted">If a workflow finishes in 1–2 deterministic LLM calls without dynamic tool branching (~3.87× extra cost for zero gain).</p>
+              </div>
+              <div class="box warn">
+                <div class="kicker c-warn">Skip Canary Infra</div>
+                <p class="muted">For single-user internal CLIs or &lt;100 req/day tools—offline CI evals + git version pinning are enough.</p>
+              </div>
+              <div class="box warn">
+                <div class="kicker c-warn">Skip Self-Hosted GPUs</div>
+                <p class="muted">When traffic is bursty or below 20–30% sustained utilization—idle GPU burn loses to token-billed APIs.</p>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="box tint">
+                <div class="kicker c-prim">For SWEs</div>
+                <p class="muted">Set <code>max_retries=0</code> on SDKs, enforce schema guards + external budget breakers, freeze prefixes, and emit OTel <code>gen_ai.*</code>.</p>
+              </div>
+              <div class="box tint">
+                <div class="kicker c-c2">For PMs / TPMs</div>
+                <p class="muted">Define release readiness via <code>pass^k</code> consistency, telemetry-only evals, and Shadow → Canary blast-radius gates.</p>
+              </div>
+              <div class="box tint">
+                <div class="kicker c-ok">For EMs / Leadership</div>
+                <p class="muted">Defend vendor portability via AI Gateways + OTel, mandate external spend ceilings, and require &lt;100ms bundle rollback.</p>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentIndex = 0;
+    let showNotes = true;
+    let showGrid = false;
+    let darkTheme = false;
+    let secondsRemaining = 30 * 60;
+    let timerId = null;
+
+    const elPhaseBadge = document.getElementById('phaseBadge');
+    const elSlideMeta = document.getElementById('slideMeta');
+    const elSlideStrip = document.getElementById('slideStrip');
+    const elOverviewGrid = document.getElementById('overviewGrid');
+    const elSlideStage = document.getElementById('slideStage');
+    const elSlideBody = document.getElementById('slideBody');
+    const elProgressFill = document.getElementById('progressFill');
+    const elFooterCounter = document.getElementById('footerCounter');
+    const elPrevBtn = document.getElementById('prevBtn');
+    const elNextBtn = document.getElementById('nextBtn');
+    const elNotesPanel = document.getElementById('notesPanel');
+    const elNotesContent = document.getElementById('notesContent');
+    const elNotesToggle = document.getElementById('notesToggle');
+    const elGridToggle = document.getElementById('gridToggle');
+    const elThemeToggle = document.getElementById('themeToggle');
+    const elTimerDisplay = document.getElementById('timerDisplay');
+    const elTimerToggle = document.getElementById('timerToggle');
+    const elTimerReset = document.getElementById('timerReset');
+    const elPrintBtn = document.getElementById('printBtn');
+    const elPrintContainer = document.getElementById('printContainer');
+
+    function formatTime(secs) {
+      return `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      elTimerDisplay.textContent = formatTime(secondsRemaining);
+      elTimerDisplay.style.color = secondsRemaining < 180 ? 'var(--error)' : 'var(--fg)';
+      elTimerToggle.textContent = timerId ? 'Pause' : 'Start';
+    }
+
+    elTimerToggle.addEventListener('click', () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      else {
+        timerId = setInterval(() => {
+          if (secondsRemaining > 0) { secondsRemaining -= 1; updateTimerUI(); }
+          else { clearInterval(timerId); timerId = null; updateTimerUI(); }
+        }, 1000);
+      }
+      updateTimerUI();
+    });
+
+    elTimerReset.addEventListener('click', () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      secondsRemaining = 30 * 60;
+      updateTimerUI();
+    });
+
+    elThemeToggle.addEventListener('click', () => {
+      darkTheme = !darkTheme;
+      document.documentElement.setAttribute('data-theme', darkTheme ? 'dark' : 'light');
+      elThemeToggle.textContent = darkTheme ? 'Light Mode' : 'Dark Mode';
+    });
+
+    function renderStrip() {
+      elSlideStrip.innerHTML = SLIDES.map((s, idx) => `
+        <button type="button" data-idx="${idx}" class="${idx === currentIndex ? 'active' : ''}">
+          <span class="mono">${String(s.num).padStart(2, '0')}</span> ${s.shortTitle}${s.phase === 'LIVE DEMO' ? ' ●' : ''}
+        </button>
+      `).join('');
+      elSlideStrip.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => { currentIndex = Number(btn.dataset.idx); showGrid = false; render(); });
+      });
+    }
+
+    function renderOverview() {
+      elOverviewGrid.innerHTML = SLIDES.map((s, idx) => `
+        <button type="button" data-idx="${idx}" class="overview-card ${idx === currentIndex ? 'active' : ''}">
+          <div style="display:flex; justify-content:space-between; width:100%; font-size:12px;">
+            <strong class="mono c-prim">SLIDE ${String(s.num).padStart(2, '0')}</strong>
+            <span class="muted">${s.phase} · ${s.time}</span>
+          </div>
+          <strong style="font-size:14px;">${s.title}</strong>
+          <p class="muted" style="font-size:12px;">${s.subtitle}</p>
+        </button>
+      `).join('');
+      elOverviewGrid.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => { currentIndex = Number(btn.dataset.idx); showGrid = false; render(); });
+      });
+    }
+
+    function renderPrintSlides() {
+      elPrintContainer.innerHTML = SLIDES.map((s) => `
+        <section class="print-slide">
+          ${s.render()}
+          <div style="margin-top:14px; padding-top:10px; border-top:1px solid #cbd5e1; font-size:12px; color:#475569;">
+            <strong>Speaker Notes (${s.time}):</strong> ${s.notes.join(' · ')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function render() {
+      const slide = SLIDES[currentIndex];
+      const isDemo = slide.phase === 'LIVE DEMO';
+      elPhaseBadge.textContent = isDemo ? 'LIVE DEMO · 15–30m' : (slide.num === 10 ? 'WRAP-UP · 27–30m' : 'CONCEPT · 0–15m');
+      elPhaseBadge.className = isDemo ? 'badge demo' : 'badge';
+      elSlideMeta.textContent = `Slide ${slide.num} of ${SLIDES.length} · ${slide.time}`;
+
+      elSlideBody.classList.remove('slide-fade');
+      void elSlideBody.offsetWidth;
+      elSlideBody.innerHTML = slide.render();
+      elSlideBody.classList.add('slide-fade');
+
+      elProgressFill.style.width = `${((currentIndex + 1) / SLIDES.length) * 100}%`;
+      elFooterCounter.textContent = `${String(slide.num).padStart(2, '0')} / ${SLIDES.length}`;
+      elPrevBtn.disabled = currentIndex === 0;
+      elNextBtn.disabled = currentIndex === SLIDES.length - 1;
+
+      elNotesContent.innerHTML = slide.notes.map((n) => `<p>• ${n}</p>`).join('');
+      elNotesPanel.classList.toggle('hidden', !showNotes || showGrid);
+      elNotesToggle.textContent = showNotes ? 'Hide Notes (N)' : 'Show Notes (N)';
+
+      elOverviewGrid.classList.toggle('hidden', !showGrid);
+      elSlideStage.classList.toggle('hidden', showGrid);
+      elGridToggle.textContent = showGrid ? 'Back to Slide (G)' : 'All Slides (G)';
+
+      renderStrip();
+      if (showGrid) renderOverview();
+    }
+
+    elPrevBtn.addEventListener('click', () => { if (currentIndex > 0) { currentIndex -= 1; render(); } });
+    elNextBtn.addEventListener('click', () => { if (currentIndex < SLIDES.length - 1) { currentIndex += 1; render(); } });
+    elNotesToggle.addEventListener('click', () => { showNotes = !showNotes; render(); });
+    elGridToggle.addEventListener('click', () => { showGrid = !showGrid; render(); });
+    elPrintBtn.addEventListener('click', () => window.print());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (currentIndex < SLIDES.length - 1) { currentIndex += 1; showGrid = false; render(); } }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (currentIndex > 0) { currentIndex -= 1; showGrid = false; render(); } }
+      else if (e.key.toLowerCase() === 'n') { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === 'g') { showGrid = !showGrid; render(); }
+      else if (e.key >= '1' && e.key <= '9') { currentIndex = Number(e.key) - 1; showGrid = false; render(); }
+      else if (e.key === '0') { currentIndex = 9; showGrid = false; render(); }
+    });
+
+    renderPrintSlides();
+    updateTimerUI();
+    render();
+  </script>
+</body>
+</html>
