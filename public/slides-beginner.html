@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLMOps &amp; AgentOps Made Simple — 10-Slide Beginner + n8n Demo Deck</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --subtle: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --orange: #ea580c;
+      --orange-bg: #fff7ed;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --teal: #0d9488;
+      --teal-bg: #f0fdfa;
+      --blue-bg: #eff6ff;
+      --code-bg: #0f172a;
+      --code-fg: #f8fafc;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --subtle: #1e293b;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --orange: #fb923c;
+      --orange-bg: #291810;
+      --success: #34d399;
+      --success-bg: #0d261e;
+      --warning: #fbbf24;
+      --warning-bg: #29200e;
+      --error: #f87171;
+      --error-bg: #2a1215;
+      --purple: #a78bfa;
+      --purple-bg: #1e1633;
+      --teal: #2dd4bf;
+      --teal-bg: #0d2626;
+      --blue-bg: #111f38;
+      --code-bg: #020617;
+      --code-fg: #e2e8f0;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px; box-shadow: var(--shadow);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--blue-bg); color: var(--primary); border: 1px solid var(--primary); white-space: nowrap; }
+    .badge.demo { background: var(--orange-bg); color: var(--orange); border-color: var(--orange); }
+    .deck-title { font-size: 14px; font-weight: 700; }
+    .slide-meta { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .timer-box { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    button {
+      font: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--bg);
+      color: var(--fg); cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--subtle); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    button.xs { padding: 3px 8px; font-size: 11px; }
+
+    .strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .strip button { white-space: nowrap; background: var(--card); color: var(--muted); }
+    .strip button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .stage {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 28px 32px; box-shadow: var(--shadow); min-height: 450px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    @media (max-width: 640px) { .stage { padding: 18px; } }
+    .slide-fade { animation: fadeIn 180ms ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); }
+    .eyebrow.demo { color: var(--orange); }
+    h1, h2 { margin: 4px 0 6px; line-height: 1.2; letter-spacing: -0.02em; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 24px; }
+    .lead { margin: 0; font-size: 15px; color: var(--muted); }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 900px) { .grid-2, .grid-3, .grid-5 { grid-template-columns: 1fr; } }
+
+    .box { padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+    .box.blue { background: var(--blue-bg); border-color: var(--primary); }
+    .box.orange { background: var(--orange-bg); border-color: var(--orange); }
+    .box.red { background: var(--error-bg); border-color: var(--error); }
+    .box.green { background: var(--success-bg); border-color: var(--success); }
+    .box.amber { background: var(--warning-bg); border-color: var(--warning); }
+    .box.purple { background: var(--purple-bg); border-color: var(--purple); }
+    .box.teal { background: var(--teal-bg); border-color: var(--teal); }
+    .box.white { background: var(--card); }
+
+    .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .muted { color: var(--muted); font-size: 13.5px; margin: 0; }
+    .c-blue { color: var(--primary); }
+    .c-orange { color: var(--orange); }
+    .c-red { color: var(--error); }
+    .c-green { color: var(--success); }
+    .c-amber { color: var(--warning); }
+    .c-purple { color: var(--purple); }
+    .c-teal { color: var(--teal); }
+
+    .flow { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 6px 0; }
+    .flow-node { min-width: 150px; flex: 1; text-align: center; padding: 12px 10px; border-radius: 10px; border: 1.5px solid var(--border); }
+    .arrow { font-size: 18px; font-weight: 700; color: var(--muted); }
+
+    ul.clean { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+    pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-x: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--subtle); }
+
+    .stage-footer { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .progress-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 180px; }
+    .progress-bar { flex: 1; max-width: 280px; height: 8px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 200ms ease; }
+
+    .notes { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+    .notes-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .notes p { margin: 0; font-size: 13.5px; }
+
+    .overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .overview { grid-template-columns: 1fr; } }
+    .overview-card { text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+    .overview-card.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .hidden { display: none !important; }
+
+    @media print {
+      .no-print { display: none !important; }
+      .print-all { display: block !important; }
+      body { background: #fff; color: #0f172a; }
+      .print-slide { page-break-after: always; break-after: page; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+      .print-slide:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar no-print">
+      <div class="topbar-left">
+        <span id="phaseBadge" class="badge">CONCEPT · 0–15m</span>
+        <div>
+          <div class="deck-title">LLMOps &amp; AgentOps Made Simple (Beginner + n8n Demo)</div>
+          <div id="slideMeta" class="slide-meta">Slide 1 of 10 · 00:00 – 02:00</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="timer-box">
+          <span class="muted" style="font-size:12px;">Timer</span>
+          <span id="timerDisplay" class="mono" style="font-weight:700;">30:00</span>
+          <button id="timerToggle" type="button" class="primary xs">Start</button>
+          <button id="timerReset" type="button" class="xs">Reset</button>
+        </div>
+        <button id="themeToggle" type="button">Dark Mode</button>
+        <button id="notesToggle" type="button">Hide Notes (N)</button>
+        <button id="gridToggle" type="button">All Slides (G)</button>
+        <button id="printBtn" type="button">Print / PDF</button>
+      </div>
+    </header>
+
+    <nav id="slideStrip" class="strip no-print"></nav>
+    <section id="overviewGrid" class="overview no-print hidden"></section>
+
+    <main id="slideStage" class="stage no-print">
+      <div id="slideBody" class="slide-fade"></div>
+      <div class="stage-footer">
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:10%"></div></div>
+          <span id="footerCounter" class="mono" style="font-size:12px; color:var(--muted);">01 / 10</span>
+        </div>
+        <div class="controls">
+          <button id="prevBtn" type="button">← Prev</button>
+          <button id="nextBtn" type="button" class="primary">Next →</button>
+        </div>
+      </div>
+    </main>
+
+    <aside id="notesPanel" class="notes no-print">
+      <div class="notes-head">
+        <strong>PRESENTER NOTES &amp; TALK TRACK</strong>
+        <span class="mono">← / → navigate · N notes · G grid</span>
+      </div>
+      <div id="notesContent" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </aside>
+
+    <div id="printContainer" class="hidden print-all"></div>
+  </div>
+
+  <script>
+    const SLIDES = [
+      {
+        num: 1, phase: 'CONCEPT', time: '00:00 – 02:00', shortTitle: 'Welcome',
+        title: 'LLMOps & AgentOps Made Simple',
+        notes: [
+          '<strong>Warm opening:</strong> Tell learners they do NOT need a DevOps background to understand LLMOps &amp; AgentOps.',
+          '<strong>Restaurant Analogy:</strong> Building an AI demo is cooking one great meal at home. LLMOps/AgentOps is running a busy restaurant reliably every single night.',
+          '<strong>Agenda:</strong> First 15 min = simple concepts &amp; 5 safety pillars. Next 15 min = hands-on live demo in n8n (low-code)!'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 01 · Concept (00:00 – 02:00)</div>
+              <h1>LLMOps &amp; AgentOps Made Simple</h1>
+              <p class="lead">How to take an AI agent from a fun laptop demo to a reliable, safe, real-world system.</p>
+            </div>
+            <div class="box blue">
+              <div class="kicker c-blue">The Restaurant Analogy</div>
+              <div style="font-size:16px; font-weight:700;">Building an AI demo = cooking one great meal at home. &nbsp;|&nbsp; AgentOps = running a busy restaurant every night without burning food or blowing the budget.</div>
+            </div>
+            <div class="grid-2">
+              <div class="box white" style="border-color:var(--primary); border-width:1.5px;">
+                <strong class="c-blue" style="font-size:17px;">LLMOps (Single AI Call)</strong>
+                <ul class="clean muted">
+                  <li>Focuses on <strong>ONE prompt → ONE answer</strong>.</li>
+                  <li>Tracks answer quality, prompt versions, speed &amp; cost.</li>
+                  <li>Example: Summarizing an email or translating text.</li>
+                </ul>
+              </div>
+              <div class="box white" style="border-color:var(--orange); border-width:1.5px;">
+                <strong class="c-orange" style="font-size:17px;">AgentOps (Multi-Step AI Agent)</strong>
+                <ul class="clean muted">
+                  <li>Governs an AI that <strong>thinks, calls tools, loops &amp; acts</strong>.</li>
+                  <li>Adds guardrails, retry caps, fallback models &amp; 1-click undo.</li>
+                  <li>Example: Looking up an order database &amp; replying to a customer.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 2, phase: 'CONCEPT', time: '02:00 – 04:30', shortTitle: 'Chat vs Agent',
+        title: 'Simple Chatbot vs. AI Agent: Why Ops Matters More',
+        notes: [
+          'Point to the top row: A normal LLM call is a straight line (Input → AI → Output).',
+          'Point to the bottom row: An AI Agent is a multi-step loop that calls real tools (APIs, databases, email).',
+          'Simple math anyone gets: If each step works 80% of the time, 5 steps in a row only succeed 33% of the time (0.8^5)!'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 02 · Concept (02:00 – 04:30)</div>
+              <h2>Simple Chatbot vs. AI Agent: Why Ops Matters More</h2>
+              <p class="lead">A chatbot answers once. An AI agent thinks, uses tools, and repeats steps—so small bugs multiply.</p>
+            </div>
+            <div class="box white">
+              <div class="kicker c-blue">Regular LLM (1 Step)</div>
+              <div class="flow">
+                <div class="flow-node" style="background:var(--subtle);"><strong>User Question</strong></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--blue-bg); border-color:var(--primary);"><strong class="c-blue">AI Model (LLM)</strong></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--success-bg); border-color:var(--success);"><strong class="c-green">Single Answer</strong></div>
+              </div>
+            </div>
+            <div class="box white" style="border-color:var(--orange); border-width:1.5px;">
+              <div class="kicker c-orange">AI Agent (Multi-Step Loop with Tools)</div>
+              <div class="flow">
+                <div class="flow-node" style="background:var(--subtle);"><strong>1. Goal</strong><div class="muted" style="font-size:12px;">"Where is my order?"</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--blue-bg); border-color:var(--primary);"><strong class="c-blue">2. Think</strong><div class="muted" style="font-size:12px;">Pick Order DB tool</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--warning-bg); border-color:var(--warning);"><strong class="c-amber">3. Use Tool</strong><div class="muted" style="font-size:12px;">Fetch order status</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--purple-bg); border-color:var(--purple);"><strong class="c-purple">4. Check</strong><div class="muted" style="font-size:12px;">Valid or retry?</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--success-bg); border-color:var(--success);"><strong class="c-green">5. Act</strong><div class="muted" style="font-size:12px;">Reply or escalate</div></div>
+              </div>
+            </div>
+            <div class="box amber"><strong>Simple Truth:</strong> If each step works 80% of the time, a 5-step agent only succeeds <strong>33%</strong> of the time (0.8 × 0.8 × 0.8 × 0.8 × 0.8)!</div>
+          </div>
+        `
+      },
+      {
+        num: 3, phase: 'CONCEPT', time: '04:30 – 07:00', shortTitle: '4 Failures',
+        title: 'The 4 Ways AI Agents Break in Real Life',
+        notes: [
+          'Walk through each box like an everyday story—zero heavy jargon.',
+          'Every single AgentOps practice exists to prevent one of these 4 real-world failures.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 03 · Concept (04:30 – 07:00)</div>
+              <h2>The 4 Ways AI Agents Break in Real Life</h2>
+              <p class="lead">Every AgentOps tool exists to stop one of these 4 everyday problems.</p>
+            </div>
+            <div class="grid-2">
+              <div class="box white" style="border-color:var(--error);">
+                <div class="kicker c-red">1. Confident Guessing (Hallucination)</div>
+                <p class="muted">A tool returns blank or missing data, and the AI politely invents a fake delivery date instead of saying "I don't know."</p>
+                <div class="box red" style="padding:8px 10px; font-size:12.5px;"><strong>Fix:</strong> Check tool data first (Guardrail) &amp; escalate to a human.</div>
+              </div>
+              <div class="box white" style="border-color:var(--orange);">
+                <div class="kicker c-orange">2. Infinite Loops (Surprise Bills)</div>
+                <p class="muted">An API times out and the agent retries the exact same failing call 30+ times, burning through your API credits.</p>
+                <div class="box orange" style="padding:8px 10px; font-size:12.5px;"><strong>Fix:</strong> Set hard Max Steps (e.g., 3) and a daily spend cap.</div>
+              </div>
+              <div class="box white" style="border-color:var(--warning);">
+                <div class="kicker c-amber">3. API Outages &amp; Rate Limits</div>
+                <p class="muted">Your primary AI provider slows down or throws a 429 error—and your customer automation stops dead.</p>
+                <div class="box amber" style="padding:8px 10px; font-size:12.5px;"><strong>Fix:</strong> Automatically switch to a Backup / Fallback model.</div>
+              </div>
+              <div class="box white" style="border-color:var(--purple);">
+                <div class="kicker c-purple">4. Silent Prompt Drift</div>
+                <p class="muted">Someone edits one line of a prompt on Friday and accidentally breaks 10 working cases without noticing.</p>
+                <div class="box purple" style="padding:8px 10px; font-size:12.5px;"><strong>Fix:</strong> Run a small automated test set (Evals) before publishing.</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 4, phase: 'CONCEPT', time: '07:00 – 09:30', shortTitle: '5 Pillars',
+        title: 'The 5 Pillars of AgentOps (Your Safety Net)',
+        notes: [
+          'Give learners a simple 5-item checklist they can remember forever.',
+          'Promise: "In 5 minutes, you will see ALL 5 of these pillars visually inside n8n!"'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 04 · Concept (07:00 – 09:30)</div>
+              <h2>The 5 Pillars of AgentOps (Your Safety Net)</h2>
+              <p class="lead">Remember these 5 building blocks—we will see every single one visually in n8n.</p>
+            </div>
+            <div class="grid-5">
+              <div class="box white" style="border-color:var(--primary);"><strong class="mono c-blue" style="font-size:20px;">01</strong><strong>Smart Routing &amp; Fallback</strong><p class="muted" style="font-size:12.5px;">Cheap model for easy steps, smart model for hard steps, plus a Plan B.</p></div>
+              <div class="box white" style="border-color:var(--error);"><strong class="mono c-red" style="font-size:20px;">02</strong><strong>Guardrails &amp; Step Limits</strong><p class="muted" style="font-size:12.5px;">Check tool data before replying, cap retries at 3, escalate when unsure.</p></div>
+              <div class="box white" style="border-color:var(--teal);"><strong class="mono c-teal" style="font-size:20px;">03</strong><strong>Observability (Black Box)</strong><p class="muted" style="font-size:12.5px;">Log every input, tool result, latency, and dollar cost for easy debugging.</p></div>
+              <div class="box white" style="border-color:var(--purple);"><strong class="mono c-purple" style="font-size:20px;">04</strong><strong>Evaluations (Auto-Tests)</strong><p class="muted" style="font-size:12.5px;">Test 10–20 saved real-world examples before every prompt change.</p></div>
+              <div class="box white" style="border-color:var(--success);"><strong class="mono c-green" style="font-size:20px;">05</strong><strong>Safe Rollout &amp; Undo</strong><p class="muted" style="font-size:12.5px;">Test on a small slice of traffic first and keep old versions for 1-click undo.</p></div>
+            </div>
+            <div class="box" style="text-align:center; font-size:13.5px;"><strong>Good news:</strong> You don't need Kubernetes to start—you can build all 5 pillars visually in low-code tools like <strong>n8n</strong>!</div>
+          </div>
+        `
+      },
+      {
+        num: 5, phase: 'CONCEPT', time: '09:30 – 12:30', shortTitle: 'Logs & Guardrails',
+        title: 'Observability & Guardrails: Your Black Box & Seatbelt',
+        notes: [
+          'Black Box = record 4 simple things on every run (Trace ID/Input, Tool Data, Speed, Cost).',
+          'Seatbelt = prompts are polite suggestions; workflow IF nodes and Max Steps are real guardrails!'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 05 · Concept (09:30 – 12:30)</div>
+              <h2>Observability &amp; Guardrails: Your Black Box &amp; Seatbelt</h2>
+              <p class="lead">You can't fix what you can't see—and you shouldn't trust a prompt alone to enforce safety.</p>
+            </div>
+            <div class="grid-2">
+              <div class="box white" style="border-color:var(--teal);">
+                <div class="kicker c-teal">Observability = Airplane Black Box</div>
+                <p class="muted">Log these 4 things on every run:</p>
+                <ul class="clean muted">
+                  <li><strong>1. Trace ID &amp; Input:</strong> Who asked what?</li>
+                  <li><strong>2. Tool Inputs &amp; Outputs:</strong> Did the DB/API return valid data?</li>
+                  <li><strong>3. Latency (Speed):</strong> Which step was slow—AI or tool?</li>
+                  <li><strong>4. Tokens &amp; Cost:</strong> Did this run cost $0.001 or $0.50?</li>
+                </ul>
+              </div>
+              <div class="box white" style="border-color:var(--error);">
+                <div class="kicker c-red">Guardrails = Seatbelt Outside the Prompt</div>
+                <div class="box red" style="padding:10px; font-size:12.5px;"><strong>Key Rule:</strong> Don't just write "Don't guess" in the prompt—LLMs can still ignore it under missing data!</div>
+                <ul class="clean muted">
+                  <li><strong>Check Required Data (IF Node):</strong> Block AI replies when key fields are empty.</li>
+                  <li><strong>Hard Step Limit:</strong> Cap loops at 3 tries inside the workflow.</li>
+                  <li><strong>Human Handoff:</strong> Route cleanly to a human when unsure.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 6, phase: 'CONCEPT', time: '12:30 – 15:00', shortTitle: '3 Golden Rules',
+        title: 'Cost, Speed & Evals: 3 Golden Rules Before You Launch',
+        notes: [
+          'Rule 1: Don\'t hire a brain surgeon to check a temperature—use a small/fast model to classify, big model only when needed.',
+          'Rule 2: Save 10 real examples in a spreadsheet and re-run them whenever you edit a prompt.',
+          'Rule 3: Know when NOT to use an agent! Transition: "Now let\'s open n8n and run this live!"'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 06 · Concept (12:30 – 15:00)</div>
+              <h2>Cost, Speed &amp; Evals: 3 Golden Rules Before You Launch</h2>
+              <p class="lead">Three practical habits that cut AI bills by 80%+ and prevent embarrassing bugs.</p>
+            </div>
+            <div class="grid-3">
+              <div class="box white" style="border-color:var(--primary);">
+                <div class="kicker c-blue">Rule 1 · Cost &amp; Speed</div>
+                <strong style="font-size:17px;">Use 2 Model Sizes</strong>
+                <ul class="clean muted">
+                  <li>Fast/cheap model to classify &amp; route.</li>
+                  <li>Smart model only for final answers.</li>
+                  <li><strong>Win:</strong> Up to 5× faster &amp; 80% cheaper.</li>
+                </ul>
+              </div>
+              <div class="box white" style="border-color:var(--purple);">
+                <div class="kicker c-purple">Rule 2 · Simple Evals</div>
+                <strong style="font-size:17px;">Test 10 Real Cases</strong>
+                <ul class="clean muted">
+                  <li>Save 10–20 tricky tickets in a sheet.</li>
+                  <li>Re-run after every prompt change.</li>
+                  <li>Check both required fields &amp; tone.</li>
+                </ul>
+              </div>
+              <div class="box white" style="border-color:var(--success);">
+                <div class="kicker c-green">Rule 3 · Good Judgment</div>
+                <strong style="font-size:17px;">Know When to Keep It Simple</strong>
+                <ul class="clean muted">
+                  <li>1 summary? Use 1 LLM call.</li>
+                  <li>Fixed steps? Use normal workflow nodes.</li>
+                  <li>Use Agents when AI must pick tools dynamically.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 7, phase: 'HANDS-ON n8n DEMO', time: '15:00 – 17:30', shortTitle: 'n8n Blueprint',
+        title: 'Live Demo Blueprint: Support Triage Agent in n8n',
+        notes: [
+          'Open n8n (http://localhost:5678) with <code>n8n-demo/agentops-triage-workflow.json</code> imported.',
+          'Walk left-to-right across the canvas: learners can literally see every AgentOps pillar as a visual node!'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow demo">Slide 07 · Hands-On n8n Demo (15:00 – 17:30)</div>
+              <h2>Live Demo Blueprint: Support Triage Agent in n8n</h2>
+              <p class="lead">Every AgentOps pillar maps 1-to-1 to a visual node in <code>n8n-demo/agentops-triage-workflow.json</code>.</p>
+            </div>
+            <div class="box white" style="border-color:var(--orange); border-width:1.5px;">
+              <div class="flow">
+                <div class="flow-node" style="background:var(--subtle);"><strong>1. Input</strong><div class="muted" style="font-size:12px;">3 Test Modes</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--blue-bg); border-color:var(--primary);"><strong class="c-blue">2. Fast AI</strong><div class="muted" style="font-size:12px;">Classify Urgency</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--warning-bg); border-color:var(--warning);"><strong class="c-amber">3. Tool Call</strong><div class="muted" style="font-size:12px;">Order DB Lookup</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--error-bg); border-color:var(--error);"><strong class="c-red">4. Guardrail IF</strong><div class="muted" style="font-size:12px;">Data Valid?</div></div>
+                <span class="arrow">→</span>
+                <div class="flow-node" style="background:var(--success-bg); border-color:var(--success);"><strong class="c-green">5A/5B/5C</strong><div class="muted" style="font-size:12px;">Reply · Fallback · Human</div></div>
+              </div>
+              <div style="text-align:center; font-size:12.5px;" class="c-teal"><strong>All paths end at Node 6: Observability Log (Trace ID · Model · Latency · Cost · Status)</strong></div>
+            </div>
+            <div class="grid-3">
+              <div class="box green"><strong>1. Happy Path</strong><p class="muted">Normal order → fast classify → grounded reply → logged.</p></div>
+              <div class="box red"><strong>2. Missing Data</strong><p class="muted">Missing status field → Guardrail IF catches it → safe human handoff.</p></div>
+              <div class="box blue"><strong>3. Primary LLM Down</strong><p class="muted">429 error on Primary → n8n error branch rescues via Backup LLM.</p></div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 8, phase: 'HANDS-ON n8n DEMO', time: '17:30 – 22:00', shortTitle: 'Demo Part 1',
+        title: 'Live Demo Part 1: Break It, Guard It, Fail Over',
+        notes: [
+          'Click through all 4 steps in n8n by editing <code>1. Demo Control Input</code> and clicking <strong>Test workflow</strong>.',
+          'Pause on Step 2 so learners actually read the fabricated delivery message before you turn the guardrail ON in Step 3!'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow demo">Slide 08 · Hands-On n8n Demo (17:30 – 22:00)</div>
+              <h2>Live Demo Part 1: Break It, Guard It, Fail Over</h2>
+              <p class="lead">4 live clicks inside <code>1. Demo Control Input</code> in n8n.</p>
+            </div>
+            <div class="grid-2">
+              <div class="box white" style="border-color:var(--success);">
+                <div class="kicker c-green">Step 1 · Happy Path</div>
+                <strong><code>scenario = happy_path</code> · <code>guardrail = true</code></strong>
+                <div class="box green" style="padding:8px 10px; font-size:12.5px;">Fast classifier → Order found → Grounded reply in &lt;1s.</div>
+              </div>
+              <div class="box white" style="border-color:var(--error);">
+                <div class="kicker c-red">Step 2 · Break It (No Guardrail)</div>
+                <strong><code>scenario = missing_data</code> · <code>guardrail = false</code></strong>
+                <div class="box red" style="padding:8px 10px; font-size:12.5px;">Missing status field → AI invents a fake delivery time!</div>
+              </div>
+              <div class="box white" style="border-color:var(--purple);">
+                <div class="kicker c-purple">Step 3 · Add Guardrail Live</div>
+                <strong><code>scenario = missing_data</code> · <code>guardrail = true</code></strong>
+                <div class="box purple" style="padding:8px 10px; font-size:12.5px;">IF node catches missing field → Safe Human Escalation (0% guessing).</div>
+              </div>
+              <div class="box white" style="border-color:var(--primary);">
+                <div class="kicker c-blue">Step 4 · Automatic Fallback</div>
+                <strong><code>scenario = primary_api_down</code> · <code>guardrail = true</code></strong>
+                <div class="box blue" style="padding:8px 10px; font-size:12.5px;">Primary throws 429 → n8n error output rescues via Backup LLM!</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 9, phase: 'HANDS-ON n8n DEMO', time: '22:00 – 26:30', shortTitle: 'Demo Part 2',
+        title: 'Live Demo Part 2: Traces, Loop Limits & Mini Evals',
+        notes: [
+          'Click Node 6 (<code>Observability Log</code>) and show the clean JSON record + n8n Executions tab.',
+          'Highlight setting <code>Max Iterations = 3</code> on n8n AI Agent nodes and running 10 saved test rows from Google Sheets as a low-code eval suite.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow demo">Slide 09 · Hands-On n8n Demo (22:00 – 26:30)</div>
+              <h2>Live Demo Part 2: Traces, Loop Limits &amp; Mini Evals</h2>
+              <p class="lead">Monitor cost, stop runaway loops, and test prompts—without complex backend code.</p>
+            </div>
+            <div class="grid-2">
+              <div class="box white" style="border-color:var(--teal);">
+                <div class="kicker c-teal">1. Live Observability Log (Node 6)</div>
+                <pre>{
+  "trace_id": "trc-8f21a",
+  "scenario": "missing_data",
+  "outcome": "SAFE_HUMAN_ESCALATION",
+  "guardrail_status": "BLOCKED_MISSING_DATA",
+  "total_latency_ms": 235,
+  "estimated_cost_usd": 0.0001,
+  "hallucination_risk": false
+}</pre>
+                <p class="muted" style="font-size:12.5px;">Add a <strong>Google Sheets</strong> or <strong>Langfuse</strong> node right after Node 6 in 1 click.</p>
+              </div>
+              <div class="stack">
+                <div class="box white" style="border-color:var(--orange);">
+                  <div class="kicker c-orange">2. Stop Runaway Loops in 1 Setting</div>
+                  <ul class="clean muted">
+                    <li><strong>AI Agent Node → Options → Max Iterations = 3</strong> (hard cap!).</li>
+                    <li><strong>Timeout = 10s</strong> so users never hang waiting.</li>
+                  </ul>
+                </div>
+                <div class="box white" style="border-color:var(--purple);">
+                  <div class="kicker c-purple">3. 5-Minute Low-Code Eval Suite</div>
+                  <ul class="clean muted">
+                    <li>Feed <strong>10 saved tickets</strong> from a Google Sheet into n8n.</li>
+                    <li>Auto-check Pass/Fail before publishing any prompt edit!</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: 10, phase: 'WRAP-UP', time: '26:30 – 30:00', shortTitle: 'Checklist & Q&A',
+        title: 'Your First AgentOps Checklist & Q&A',
+        notes: [
+          'Encourage learners to start small—just adding an IF guardrail, Max Iterations = 3, and logging already puts them ahead of 90% of AI prototypes!',
+          'Use the 3 Q&A prompts to spark discussion.'
+        ],
+        render: () => `
+          <div class="stack">
+            <div>
+              <div class="eyebrow">Slide 10 · Wrap-Up (26:30 – 30:00)</div>
+              <h2>Your First AgentOps Checklist &amp; Q&amp;A</h2>
+              <p class="lead">Copy these 5 habits into your very first AI agent—in n8n, Zapier, or code.</p>
+            </div>
+            <div class="grid-2">
+              <div class="box white" style="border-color:var(--success); border-width:1.5px;">
+                <div class="kicker c-green">5-Step Beginner Checklist</div>
+                <ul class="clean muted">
+                  <li><strong>[✓] 1. Start Simple:</strong> Skip an agent loop if 1 prompt works.</li>
+                  <li><strong>[✓] 2. Add a Data Guardrail:</strong> Check tool output with an IF node first.</li>
+                  <li><strong>[✓] 3. Cap Retries &amp; Add Fallback:</strong> Max Iterations = 3 + Plan B model.</li>
+                  <li><strong>[✓] 4. Log Every Run:</strong> Track Trace ID, model, speed, cost &amp; outcome.</li>
+                  <li><strong>[✓] 5. Test 10 Real Cases:</strong> Run your mini eval before publishing.</li>
+                </ul>
+              </div>
+              <div class="box blue">
+                <div class="kicker c-blue">Let's Discuss (Q&amp;A)</div>
+                <ul class="clean">
+                  <li><strong>Q1:</strong> Which step in your workflow should ALWAYS ask a human first?</li>
+                  <li><strong>Q2:</strong> Why isn't writing "Don't hallucinate" in the prompt enough?</li>
+                  <li><strong>Q3:</strong> Where can you swap a giant model for a fast small model today?</li>
+                </ul>
+                <div class="box white" style="padding:10px; font-size:12.5px;">
+                  <strong>Try it tonight ($0):</strong> Run <code>npx n8n</code> and import <code>n8n-demo/agentops-triage-workflow.json</code>!
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let idx = 0, showNotes = true, showGrid = false, dark = false, secs = 30 * 60, tid = null;
+    const $ = (id) => document.getElementById(id);
+
+    function fmt(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+    function syncTimer() {
+      $('timerDisplay').textContent = fmt(secs);
+      $('timerDisplay').style.color = secs < 180 ? 'var(--error)' : 'var(--fg)';
+      $('timerToggle').textContent = tid ? 'Pause' : 'Start';
+    }
+    $('timerToggle').onclick = () => {
+      if (tid) { clearInterval(tid); tid = null; }
+      else { tid = setInterval(() => { if (secs > 0) { secs--; syncTimer(); } else { clearInterval(tid); tid = null; syncTimer(); } }, 1000); }
+      syncTimer();
+    };
+    $('timerReset').onclick = () => { if (tid) { clearInterval(tid); tid = null; } secs = 30 * 60; syncTimer(); };
+    $('themeToggle').onclick = () => {
+      dark = !dark;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      $('themeToggle').textContent = dark ? 'Light Mode' : 'Dark Mode';
+    };
+
+    function render() {
+      const s = SLIDES[idx];
+      const isDemo = s.phase === 'HANDS-ON n8n DEMO';
+      $('phaseBadge').textContent = isDemo ? 'n8n DEMO · 15–30m' : (s.num === 10 ? 'WRAP-UP · 26–30m' : 'CONCEPT · 0–15m');
+      $('phaseBadge').className = isDemo ? 'badge demo' : 'badge';
+      $('slideMeta').textContent = `Slide ${s.num} of 10 · ${s.time}`;
+
+      $('slideBody').classList.remove('slide-fade');
+      void $('slideBody').offsetWidth;
+      $('slideBody').innerHTML = s.render();
+      $('slideBody').classList.add('slide-fade');
+
+      $('progressFill').style.width = `${((idx + 1) / SLIDES.length) * 100}%`;
+      $('footerCounter').textContent = `${String(s.num).padStart(2, '0')} / 10`;
+      $('prevBtn').disabled = idx === 0;
+      $('nextBtn').disabled = idx === SLIDES.length - 1;
+
+      $('notesContent').innerHTML = s.notes.map((n) => `<p>• ${n}</p>`).join('');
+      $('notesPanel').classList.toggle('hidden', !showNotes || showGrid);
+      $('notesToggle').textContent = showNotes ? 'Hide Notes (N)' : 'Show Notes (N)';
+
+      $('overviewGrid').classList.toggle('hidden', !showGrid);
+      $('slideStage').classList.toggle('hidden', showGrid);
+      $('gridToggle').textContent = showGrid ? 'Back to Slide (G)' : 'All Slides (G)';
+
+      $('slideStrip').innerHTML = SLIDES.map((sl, i) => `
+        <button type="button" data-i="${i}" class="${i === idx ? 'active' : ''}">
+          <span class="mono">${String(sl.num).padStart(2,'0')}</span> ${sl.shortTitle}${sl.phase === 'HANDS-ON n8n DEMO' ? ' ●' : ''}
+        </button>
+      `).join('');
+      $('slideStrip').querySelectorAll('button').forEach((b) => b.onclick = () => { idx = +b.dataset.i; showGrid = false; render(); });
+
+      if (showGrid) {
+        $('overviewGrid').innerHTML = SLIDES.map((sl, i) => `
+          <button type="button" data-i="${i}" class="overview-card ${i === idx ? 'active' : ''}">
+            <div style="display:flex; justify-content:space-between; width:100%; font-size:12px;">
+              <strong class="mono c-blue">SLIDE ${String(sl.num).padStart(2,'0')}</strong>
+              <span class="muted">${sl.time}</span>
+            </div>
+            <strong>${sl.title}</strong>
+          </button>
+        `).join('');
+        $('overviewGrid').querySelectorAll('button').forEach((b) => b.onclick = () => { idx = +b.dataset.i; showGrid = false; render(); });
+      }
+    }
+
+    $('prevBtn').onclick = () => { if (idx > 0) { idx--; render(); } };
+    $('nextBtn').onclick = () => { if (idx < SLIDES.length - 1) { idx++; render(); } };
+    $('notesToggle').onclick = () => { showNotes = !showNotes; render(); };
+    $('gridToggle').onclick = () => { showGrid = !showGrid; render(); };
+    $('printBtn').onclick = () => window.print();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (idx < SLIDES.length - 1) { idx++; showGrid = false; render(); } }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) { idx--; showGrid = false; render(); } }
+      else if (e.key.toLowerCase() === 'n') { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === 'g') { showGrid = !showGrid; render(); }
+      else if (e.key >= '1' && e.key <= '9') { idx = +e.key - 1; showGrid = false; render(); }
+      else if (e.key === '0') { idx = 9; showGrid = false; render(); }
+    });
+
+    $('printContainer').innerHTML = SLIDES.map((s) => `
+      <section class="print-slide">
+        ${s.render()}
+        <div style="margin-top:14px; padding-top:10px; border-top:1px solid #cbd5e1; font-size:12px; color:#475569;">
+          <strong>Speaker Notes (${s.time}):</strong> ${s.notes.join(' · ')}
+        </div>
+      </section>
+    `).join('');
+
+    syncTimer();
+    render();
+  </script>
+</body>
+</html>

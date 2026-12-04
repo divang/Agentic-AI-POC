@@ -1,0 +1,285 @@
+{
+  "name": "AgentOps 101 — Customer Support Triage Agent (Beginner Demo)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AgentOps 101 — Live Demo Controls\n1. Open **1. Demo Control Input** to switch:\n   - `scenario`: `happy_path` | `missing_data` | `primary_api_down`\n   - `guardrail_enabled`: `true` | `false`\n2. Click **Test workflow** and watch the green/red execution path!\n\n*Runs 100% free with zero API keys. To use a real LLM, replace Node 2 or 5A/5B with an OpenAI / Gemini / Ollama node.*",
+        "height": 230,
+        "width": 420,
+        "color": 4
+      },
+      "id": "note-instructions",
+      "name": "Demo Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 40]
+    },
+    {
+      "parameters": {
+        "content": "## The 5 AgentOps Pillars on This Canvas\n- **Tiered Routing:** Node 2 (Fast/Cheap) vs Node 5A (Smart)\n- **Guardrail:** Node 4 (IF check stops guessing on missing data)\n- **Fallback Model:** Node 5A Error Output → Node 5B (Plan B)\n- **Human Handoff:** Node 5C (Safe escalation)\n- **Observability:** Node 6 (Logs trace ID, latency, cost & outcome)",
+        "height": 210,
+        "width": 440,
+        "color": 5
+      },
+      "id": "note-pillars",
+      "name": "5 AgentOps Pillars",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 40]
+    },
+    {
+      "parameters": {},
+      "id": "node-trigger",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 360]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "scenario",
+              "value": "happy_path",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "guardrail_enabled",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "a3",
+              "name": "customer_message",
+              "value": "Hi, my order #ORD-4821 hasn't arrived yet. Where is it?",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "order_id",
+              "value": "ORD-4821",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-input",
+      "name": "1. Demo Control Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [400, 360]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst traceId = 'trc-' + Math.random().toString(16).slice(2, 8);\n\n// Simulates a Fast / Cheap Tier-1 classifier (e.g., GPT-4o-mini / Gemini Flash)\nreturn [{\n  json: {\n    ...item,\n    trace_id: traceId,\n    started_at: new Date().toISOString(),\n    classifier_model: 'gpt-4o-mini (Tier 1 Fast)',\n    intent: 'order_status_inquiry',\n    urgency: 'HIGH',\n    classifier_latency_ms: 145,\n    classifier_cost_usd: 0.0001\n  }\n}];"
+      },
+      "id": "node-classifier",
+      "name": "2. Fast Classifier (Tier 1 LLM)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [630, 360]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst scenario = String(item.scenario || 'happy_path').trim();\n\n// Simulates calling an external Order Database / API Tool\nlet tool_response;\nif (scenario === 'missing_data') {\n  // Schema Drift / Missing Data: 'order_status' is missing!\n  tool_response = {\n    http_code: 200,\n    order_id: item.order_id,\n    order_status: '',\n    note: 'Upstream API returned HTTP 200 OK but renamed/dropped order_status!'\n  };\n} else {\n  tool_response = {\n    http_code: 200,\n    order_id: item.order_id,\n    order_status: 'IN_TRANSIT',\n    carrier: 'FastShip Express',\n    eta: 'Tomorrow by 5:00 PM'\n  };\n}\n\nreturn [{\n  json: {\n    ...item,\n    tool_name: 'lookup_order_db',\n    tool_latency_ms: 82,\n    tool_response\n  }\n}];"
+      },
+      "id": "node-tool",
+      "name": "3. Order Lookup Tool (API)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 360]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.guardrail_enabled }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.tool_response.order_status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "node-guardrail",
+      "name": "4. Guardrail Check (IF Data Valid)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1100, 360]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst scenario = String(item.scenario || 'happy_path').trim();\n\nif (scenario === 'primary_api_down') {\n  // Trigger n8n's Error Output branch to test Automatic Fallback!\n  throw new Error('HTTP 429 Rate Limit / Primary LLM Provider Unavailable');\n}\n\nconst hasStatus = Boolean(item.tool_response && item.tool_response.order_status);\n\nif (!hasStatus) {\n  // Guardrail was turned OFF — AI confidently guesses (HALLUCINATION!)\n  return [{\n    json: {\n      ...item,\n      reply_model: 'claude-sonnet (Primary Tier 2)',\n      reply_latency_ms: 610,\n      reply_cost_usd: 0.0042,\n      outcome: 'SILENT_HALLUCINATION',\n      guardrail_status: 'DISABLED_BY_USER',\n      hallucination_risk: true,\n      final_message: `Good news! Your order ${item.order_id} was delivered today at 2:00 PM! (FABRICATED — order_status was actually missing!)`\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    ...item,\n    reply_model: 'claude-sonnet (Primary Tier 2)',\n    reply_latency_ms: 540,\n    reply_cost_usd: 0.0038,\n    outcome: 'SUCCESS_GROUNDED',\n    guardrail_status: 'PASSED',\n    hallucination_risk: false,\n    final_message: `Your order ${item.order_id} is currently ${item.tool_response.order_status} via ${item.tool_response.carrier} (ETA: ${item.tool_response.eta}).`\n  }\n}];"
+      },
+      "id": "node-primary-llm",
+      "name": "5A. Primary Reply LLM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1370, 220],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Plan B Backup Model rescues the request automatically on Primary 429/503!\nreturn [{\n  json: {\n    ...item,\n    reply_model: 'gemini-2.5-flash (Fallback Plan B)',\n    reply_latency_ms: 420,\n    reply_cost_usd: 0.0011,\n    outcome: 'RESCUED_BY_FALLBACK',\n    guardrail_status: 'FAILOVER_SUCCESS',\n    hallucination_risk: false,\n    final_message: `[Rescued via Backup LLM] Your order ${item.order_id} is ${item.tool_response.order_status} via ${item.tool_response.carrier} (ETA: ${item.tool_response.eta}).`\n  }\n}];"
+      },
+      "id": "node-fallback-llm",
+      "name": "5B. Fallback Backup LLM (Plan B)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1620, 340]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Safe Abstention: Guardrail caught missing data before the LLM could hallucinate!\nreturn [{\n  json: {\n    ...item,\n    reply_model: 'SKIPPED (Guardrail Blocked)',\n    reply_latency_ms: 8,\n    reply_cost_usd: 0,\n    outcome: 'SAFE_HUMAN_ESCALATION',\n    guardrail_status: 'BLOCKED_MISSING_DATA',\n    hallucination_risk: false,\n    final_message: `We could not verify live tracking for ${item.order_id}. Escalated safely to a human support specialist (Ticket created, 0% guessing).`\n  }\n}];"
+      },
+      "id": "node-human-handoff",
+      "name": "5C. Safe Human Escalation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1370, 490]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst totalLatencyMs =\n  Number(item.classifier_latency_ms || 0) +\n  Number(item.tool_latency_ms || 0) +\n  Number(item.reply_latency_ms || 0);\n\nconst totalCostUsd = Number(\n  (Number(item.classifier_cost_usd || 0) + Number(item.reply_cost_usd || 0)).toFixed(6)\n);\n\nreturn [{\n  json: {\n    trace_id: item.trace_id,\n    timestamp: item.started_at,\n    scenario: item.scenario,\n    outcome: item.outcome,\n    guardrail_status: item.guardrail_status,\n    hallucination_risk: item.hallucination_risk,\n    models_used: `${item.classifier_model} -> ${item.reply_model}`,\n    total_latency_ms: totalLatencyMs,\n    estimated_cost_usd: totalCostUsd,\n    cost_per_10k_runs_usd: Number((totalCostUsd * 10000).toFixed(2)),\n    final_message: item.final_message\n  }\n}];"
+      },
+      "id": "node-observability",
+      "name": "6. Observability Log (Black Box)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1880, 360]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "1. Demo Control Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Demo Control Input": {
+      "main": [
+        [
+          {
+            "node": "2. Fast Classifier (Tier 1 LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Fast Classifier (Tier 1 LLM)": {
+      "main": [
+        [
+          {
+            "node": "3. Order Lookup Tool (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Order Lookup Tool (API)": {
+      "main": [
+        [
+          {
+            "node": "4. Guardrail Check (IF Data Valid)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Guardrail Check (IF Data Valid)": {
+      "main": [
+        [
+          {
+            "node": "5A. Primary Reply LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5C. Safe Human Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5A. Primary Reply LLM": {
+      "main": [
+        [
+          {
+            "node": "6. Observability Log (Black Box)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5B. Fallback Backup LLM (Plan B)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5B. Fallback Backup LLM (Plan B)": {
+      "main": [
+        [
+          {
+            "node": "6. Observability Log (Black Box)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5C. Safe Human Escalation": {
+      "main": [
+        [
+          {
+            "node": "6. Observability Log (Black Box)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
